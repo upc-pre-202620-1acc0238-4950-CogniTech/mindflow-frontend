@@ -17,6 +17,7 @@ import com.cognitech.mindflow.data.remote.dto.SignUpRequest
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.IOException
+import kotlin.coroutines.cancellation.CancellationException
 import java.security.MessageDigest
 import java.security.SecureRandom
 
@@ -64,6 +65,11 @@ class AuthRepository(
                 Result.success(findById(userId)!!)
             } catch (e: IOException) {
                 Result.failure(AuthException("No se pudo conectar con el servidor. Verifica tu conexión."))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // p. ej. SerializationException si el servidor responde algo inesperado
+                Result.failure(AuthException("No se pudo completar la solicitud. Intenta de nuevo."))
             }
         }
 
@@ -89,6 +95,11 @@ class AuthRepository(
                 Result.success(findById(userId)!!)
             } catch (e: IOException) {
                 Result.failure(AuthException("No se pudo conectar con el servidor. Verifica tu conexión."))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // p. ej. SerializationException si el servidor responde algo inesperado
+                Result.failure(AuthException("No se pudo completar la solicitud. Intenta de nuevo."))
             }
         }
 
@@ -187,10 +198,31 @@ class AuthRepository(
         }
     }
 
-    suspend fun deleteAccount(userId: Long) = withContext(Dispatchers.IO) {
-        // TODO: por ahora solo borra el caché local; falta el DELETE /api/v1/users contra el backend.
+    /**
+     * Borra la cuenta en el backend (que elimina el diario cifrado, hábitos, chat, suscripción y
+     * tickets) y solo entonces limpia el caché local y la sesión. Si el servidor no confirma, la
+     * cuenta local se conserva y se devuelve el error para mostrarlo.
+     * Una sesión puramente local (sin JWT) solo borra el caché.
+     */
+    suspend fun deleteAccount(userId: Long): Result<Unit> = withContext(Dispatchers.IO) {
+        if (session.authToken != null) {
+            try {
+                val response = ApiClient.authApi.deleteAccount()
+                // 401/404: la cuenta ya no existe en el servidor; se puede limpiar lo local.
+                if (!response.isSuccessful && response.code() != 401 && response.code() != 404) {
+                    return@withContext Result.failure(
+                        AuthException(ApiClient.errorMessage(response) ?: "No se pudo eliminar la cuenta. Intenta de nuevo.")
+                    )
+                }
+            } catch (e: IOException) {
+                return@withContext Result.failure(
+                    AuthException("No se pudo conectar con el servidor. La cuenta no se eliminó.")
+                )
+            }
+        }
         database.writableDatabase.delete(TABLE_USERS, "id = ?", arrayOf(userId.toString()))
         session.logout()
+        Result.success(Unit)
     }
 
     fun isLoggedIn(): Boolean = session.currentUserId != null

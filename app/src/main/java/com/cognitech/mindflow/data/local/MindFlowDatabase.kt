@@ -66,11 +66,15 @@ class MindFlowDatabase(context: Context) :
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-        db.execSQL("DROP TABLE IF EXISTS $TABLE_HABIT_LOGS")
-        db.execSQL("DROP TABLE IF EXISTS $TABLE_HABITS")
-        db.execSQL("DROP TABLE IF EXISTS $TABLE_JOURNAL")
-        db.execSQL("DROP TABLE IF EXISTS $TABLE_USERS")
-        onCreate(db)
+        // La v1 (prototipo) no tiene migración posible: se recrea. Desde la v2 en adelante, las
+        // futuras versiones deben migrar con ALTER TABLE para no borrar el diario del usuario.
+        if (oldVersion < 2) {
+            db.execSQL("DROP TABLE IF EXISTS $TABLE_HABIT_LOGS")
+            db.execSQL("DROP TABLE IF EXISTS $TABLE_HABITS")
+            db.execSQL("DROP TABLE IF EXISTS $TABLE_JOURNAL")
+            db.execSQL("DROP TABLE IF EXISTS $TABLE_USERS")
+            onCreate(db)
+        }
     }
 
     companion object {

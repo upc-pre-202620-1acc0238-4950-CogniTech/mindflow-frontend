@@ -7,7 +7,8 @@ Implementa los mockups móviles del Figma (página 2) respetando su paleta, tipo
 
 - **Kotlin** + **Jetpack Compose** (Material 3)
 - **SQLite** (`SQLiteOpenHelper`) para persistencia local
-- Arquitectura MVVM: `ui` (pantallas + ViewModels) → `data/repository` → `data/local`
+- Arquitectura MVVM: `ui` (pantallas + ViewModels) → `data/repository` → `data/local`. Auth y Chat pasan además por `application/` + `domain/port` (migración a Clean Architecture a medias; el resto usa los repositorios directamente)
+- El diario y los hábitos son **locales** (SQLite); solo el alta del diario, el chat, las sugerencias/stress-check de IA, la suscripción y la cuenta usan el backend. No hay sincronización
 - Tipografía **Inter** (Regular, Medium, SemiBold, Bold, Italic) incluida en `res/font`
 
 ## Pantallas
@@ -20,7 +21,7 @@ Implementa los mockups móviles del Figma (página 2) respetando su paleta, tipo
 | Diario (Journal) | Historial emocional con búsqueda, filtros por categoría/estado/fecha y calendario coloreado por sentimiento |
 | Hábitos | Mis rutinas, sugerencias de IA e historial. Progreso diario, creación de hábitos y pausa automática cuando la IA detecta estrés |
 | Analíticas | Resumen semanal, métricas del mes, fluctuación emocional, nube de palabras, tendencia de ánimo y exportación de reportes (PDF/CSV, Premium) |
-| Configuración | Perfil, privacidad (PIN, modo oscuro, recordatorios), suscripción, soporte y eliminación de cuenta |
+| Configuración | Perfil, preferencias (modo oscuro, idioma), suscripción, soporte y eliminación de cuenta (también en el servidor) |
 | Planes | Freemium y Premium |
 
 ## Paleta (tokens del Figma)

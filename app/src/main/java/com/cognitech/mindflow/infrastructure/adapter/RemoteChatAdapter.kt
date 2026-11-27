@@ -16,10 +16,20 @@ import com.cognitech.mindflow.domain.port.ChatResponder
  * mantiene el chat a nivel de Activity. Si el backend no responde, cae a [fallback] para que el
  * chat nunca se quede mudo.
  */
-class RemoteChatAdapter(private val fallback: LocalAiResponder) : ChatResponder {
+class RemoteChatAdapter(
+    private val fallback: LocalAiResponder,
+    private val currentUserId: () -> Long?,
+) : ChatResponder {
     private var conversationId: Int? = null
+    private var conversationOwner: Long? = null
 
     override suspend fun reply(text: String): ChatMessage {
+        // La conversación pertenece a un usuario: si cambió la sesión, empezar una nueva.
+        val userId = currentUserId()
+        if (userId != conversationOwner) {
+            conversationId = null
+            conversationOwner = userId
+        }
         val remoteReply = runCatching { sendRemote(text) }.getOrNull()
         if (remoteReply != null) return ChatMessage(remoteReply, fromUser = false)
 

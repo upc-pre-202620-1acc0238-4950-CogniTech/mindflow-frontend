@@ -1,14 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    Permite tráfico HTTP sin cifrar (cleartext) solo hacia el backend local de desarrollo.
-    Android bloquea HTTP plano por defecto desde API 28. 10.0.2.2 es el alias del emulador
-    hacia el localhost del host. Si pruebas en un dispositivo físico, agrega aquí la IP LAN
-    de tu PC (ej. 192.168.1.50) como otro <domain>.
+    Release: solo HTTPS. El tráfico HTTP sin cifrar hacia el backend local de desarrollo
+    (10.0.2.2 / IP LAN) se habilita únicamente en la variante debug, en
+    app/src/debug/res/xml/network_security_config.xml, que reemplaza a este archivo.
 -->
 <network-security-config>
-    <domain-config cleartextTrafficPermitted="true">
-        <domain includeSubdomains="false">10.0.2.2</domain>
-        <!-- IP LAN del PC para pruebas en dispositivo físico — actualiza si cambia (ver `ipconfig`) -->
-        <domain includeSubdomains="false">192.168.1.15</domain>
-    </domain-config>
+    <base-config cleartextTrafficPermitted="false" />
 </network-security-config>

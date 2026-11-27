@@ -148,7 +148,7 @@
     <string name="settings_delete_account">"Delete my account"</string>
     <string name="settings_ticket_generated">"Ticket #%d generated. We\'ll contact you by email."</string>
     <string name="settings_delete_confirm_title">"Delete your account?"</string>
-    <string name="settings_delete_confirm_body">"Your profile, journal entries and habits will be deleted from this device. This action cannot be undone."</string>
+    <string name="settings_delete_confirm_body">"Your profile, journal entries and habits will be permanently deleted, both on our servers and on this device. This action cannot be undone."</string>
     <string name="settings_change_avatar">"Change Avatar"</string>
     <string name="settings_full_name">"Full Name"</string>
     <string name="settings_email">"Email"</string>
@@ -157,12 +157,8 @@
     <string name="settings_timezone">"Time Zone"</string>
     <string name="settings_save_changes">"Save Changes"</string>
     <string name="settings_privacy_title">"Privacy and Experience"</string>
-    <string name="settings_pin_lock">"PIN Lock (AES-256)"</string>
-    <string name="settings_pin_lock_desc">"Require a 4-digit code when opening the app."</string>
     <string name="settings_dark_mode">"Dark Mode"</string>
     <string name="settings_dark_mode_desc">"Great for logging feelings at night."</string>
-    <string name="settings_reminders">"Habit Reminders"</string>
-    <string name="settings_reminders_desc">"Push notifications for hydration and breaks."</string>
     <string name="settings_language">"Language"</string>
     <string name="settings_language_desc">"Choose the app\'s language."</string>
     <string name="settings_subscription_title">"Subscription"</string>

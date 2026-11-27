@@ -7,11 +7,13 @@ import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.GetCredentialException
 import androidx.credentials.exceptions.NoCredentialException
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.cognitech.mindflow.R
 import com.cognitech.mindflow.BuildConfig
+import com.cognitech.mindflow.data.remote.ApiClient
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
@@ -95,6 +97,14 @@ fun AppNavigation(app: MindFlowApplication, navController: NavHostController = r
         }
     }
     val onLogout: () -> Unit = { navController.navigate(Routes.LOGIN) { popUpTo(0) } }
+
+    // El backend rechazó el JWT (venció o fue invalidado): la sesión ya se cerró, volver al login.
+    LaunchedEffect(Unit) {
+        ApiClient.sessionExpired.collect {
+            Toast.makeText(context, "Tu sesión expiró. Inicia sesión de nuevo.", Toast.LENGTH_LONG).show()
+            navController.navigate(Routes.LOGIN) { popUpTo(0) }
+        }
+    }
 
     NavHost(navController = navController, startDestination = start) {
         composable(Routes.LOGIN) {

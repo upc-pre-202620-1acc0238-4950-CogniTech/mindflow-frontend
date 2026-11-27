@@ -148,7 +148,7 @@
     <string name="settings_delete_account">"Eliminar mi cuenta"</string>
     <string name="settings_ticket_generated">"Ticket #%d generado. Te contactaremos por correo."</string>
     <string name="settings_delete_confirm_title">"¿Eliminar tu cuenta?"</string>
-    <string name="settings_delete_confirm_body">"Se borrarán tu perfil, tus registros del diario y tus hábitos de este dispositivo. Esta acción no se puede deshacer."</string>
+    <string name="settings_delete_confirm_body">"Se borrarán tu perfil, tus registros del diario y tus hábitos de forma permanente, en el servidor y en este dispositivo. Esta acción no se puede deshacer."</string>
     <string name="settings_change_avatar">"Cambiar Avatar"</string>
     <string name="settings_full_name">"Nombre Completo"</string>
     <string name="settings_email">"Correo Electrónico"</string>
@@ -157,12 +157,8 @@
     <string name="settings_timezone">"Zona Horaria"</string>
     <string name="settings_save_changes">"Guardar Cambios"</string>
     <string name="settings_privacy_title">"Privacidad y Experiencia"</string>
-    <string name="settings_pin_lock">"Bloqueo por PIN (AES-256)"</string>
-    <string name="settings_pin_lock_desc">"Solicitar código de 4 dígitos al abrir la app."</string>
     <string name="settings_dark_mode">"Modo Oscuro"</string>
     <string name="settings_dark_mode_desc">"Ideal para registrar emociones en la noche."</string>
-    <string name="settings_reminders">"Recordatorios de Hábitos"</string>
-    <string name="settings_reminders_desc">"Notificaciones push para hidratación y pausas."</string>
     <string name="settings_language">"Idioma"</string>
     <string name="settings_language_desc">"Elige el idioma de la aplicación."</string>
     <string name="settings_subscription_title">"Suscripción"</string>

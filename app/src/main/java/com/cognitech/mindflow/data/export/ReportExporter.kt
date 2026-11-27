@@ -67,8 +67,8 @@ object ReportExporter {
             }
         }
 
-        drawWrapped("Reporte Clínico MindFlow", title, 26f)
-        drawWrapped("Paciente: ${user.name} (${user.email})", body, 15f)
+        drawWrapped("Reporte de bienestar MindFlow", title, 26f)
+        drawWrapped("Usuario: ${user.name} (${user.email})", body, 15f)
         drawWrapped("Generado: ${dateFormat.format(Date())} · ${entries.size} registros", muted, 20f)
         val counts = entries.groupingBy { it.sentiment }.eachCount()
         drawWrapped(
@@ -86,7 +86,7 @@ object ReportExporter {
         document.finishPage(page)
         file.outputStream().use(document::writeTo)
         document.close()
-        share(context, file, "application/pdf", "Reporte clínico MindFlow de ${user.name}")
+        share(context, file, "application/pdf", "Reporte MindFlow de ${user.name}")
     }
 
     private fun wrap(text: String, paint: Paint, maxWidth: Float): List<String> {

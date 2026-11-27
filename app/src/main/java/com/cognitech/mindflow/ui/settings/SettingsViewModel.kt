@@ -72,11 +72,12 @@ class SettingsViewModel(private val authRepository: AuthRepository) : ViewModel(
         }
     }
 
-    fun deleteAccount(onDeleted: () -> Unit) {
+    fun deleteAccount(onDeleted: () -> Unit, onError: (String) -> Unit) {
         val user = state.user ?: return
         viewModelScope.launch {
             authRepository.deleteAccount(user.id)
-            onDeleted()
+                .onSuccess { onDeleted() }
+                .onFailure { onError(it.message ?: "No se pudo eliminar la cuenta.") }
         }
     }
 

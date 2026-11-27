@@ -2,12 +2,17 @@ package com.cognitech.mindflow.data.remote
 
 import com.cognitech.mindflow.BuildConfig
 import com.cognitech.mindflow.data.local.SessionManager
-import com.cognitech.mindflow.data.remote.dto.ApiErrorResponse
 import kotlinx.serialization.DeserializationStrategy
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.SerializationStrategy
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonNamingStrategy
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.RequestBody
@@ -34,6 +39,11 @@ object ApiClient {
 
     private lateinit var sessionManager: SessionManager
 
+    private val _sessionExpired = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+
+    /** Emite cuando el backend rechaza el JWT (401): la sesión ya se cerró, la UI debe ir al login. */
+    val sessionExpired: SharedFlow<Unit> = _sessionExpired
+
     fun init(sessionManager: SessionManager) {
         this.sessionManager = sessionManager
     }
@@ -48,12 +58,18 @@ object ApiClient {
             .readTimeout(90, TimeUnit.SECONDS)
             .writeTimeout(15, TimeUnit.SECONDS)
             .addInterceptor { chain ->
+                val token = if (::sessionManager.isInitialized) sessionManager.authToken else null
                 val request = chain.request().newBuilder().apply {
-                    if (::sessionManager.isInitialized) {
-                        sessionManager.authToken?.let { addHeader("Authorization", "Bearer $it") }
-                    }
+                    token?.let { addHeader("Authorization", "Bearer $it") }
                 }.build()
-                chain.proceed(request)
+                val response = chain.proceed(request)
+                // Un 401 con token enviado = token vencido o invalidado: cerrar sesión y avisar a la UI.
+                // (Un 401 de sign-in no lleva token, así que no entra aquí.)
+                if (response.code == 401 && token != null) {
+                    sessionManager.logout()
+                    _sessionExpired.tryEmit(Unit)
+                }
+                response
             }
             .addInterceptor(
                 HttpLoggingInterceptor().apply {
@@ -82,9 +98,16 @@ object ApiClient {
     fun <T> parseBody(strategy: DeserializationStrategy<T>, body: ResponseBody): T =
         json.decodeFromString(strategy, body.string())
 
-    /** Extrae el mensaje de error del body `{ "error": "..." }` que devuelve el backend en 4xx. */
-    fun errorMessage(response: Response<*>): String? =
-        response.errorBody()?.string()?.let {
-            runCatching { json.decodeFromString(ApiErrorResponse.serializer(), it).error }.getOrNull()
-        }
+    /**
+     * Extrae el mensaje legible del body de error. El backend usa `{error}`, `{message}`,
+     * ProblemDetails (`detail`/`title`) y errores de validación (`errors: {Campo: [mensaje]}`).
+     */
+    fun errorMessage(response: Response<*>): String? {
+        val raw = response.errorBody()?.string() ?: return null
+        return runCatching {
+            val obj = json.parseToJsonElement(raw).jsonObject
+            obj["errors"]?.jsonObject?.values?.firstOrNull()?.jsonArray?.firstOrNull()?.jsonPrimitive?.contentOrNull
+                ?: listOf("error", "message", "detail", "title").firstNotNullOfOrNull { obj[it]?.jsonPrimitive?.contentOrNull }
+        }.getOrNull()
+    }
 }

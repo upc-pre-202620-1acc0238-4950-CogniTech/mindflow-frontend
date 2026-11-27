@@ -23,19 +23,9 @@ data class GoogleAuthRequest(
 )
 
 @Serializable
-data class UserResponse(
-    val id: Int,
-    val email: String,
-    val name: String? = null,
-    val occupation: String? = null,
-)
-
-@Serializable
 data class AuthenticatedUserResponse(
     val id: Int,
     val email: String,
     val token: String,
 )
 
-@Serializable
-data class ApiErrorResponse(val error: String? = null)

@@ -4,6 +4,7 @@ import okhttp3.RequestBody
 import okhttp3.ResponseBody
 import retrofit2.Response
 import retrofit2.http.Body
+import retrofit2.http.DELETE
 import retrofit2.http.POST
 
 /**
@@ -22,4 +23,7 @@ interface AuthApi {
 
     @POST("api/v1/users/google-auth")
     suspend fun googleAuth(@Body request: RequestBody): Response<ResponseBody>
+
+    @DELETE("api/v1/users")
+    suspend fun deleteAccount(): Response<ResponseBody>
 }

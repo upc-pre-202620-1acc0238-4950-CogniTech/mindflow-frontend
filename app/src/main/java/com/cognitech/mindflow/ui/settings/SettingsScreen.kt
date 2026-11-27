@@ -143,7 +143,7 @@ fun SettingsScreen(
             confirmButton = {
                 TextButton(onClick = {
                     dialog = null
-                    viewModel.deleteAccount(onLogout)
+                    viewModel.deleteAccount(onLogout) { message -> Toast.makeText(context, message, Toast.LENGTH_LONG).show() }
                 }) { Text(stringResource(R.string.common_delete), color = SunsetOrange, fontWeight = FontWeight.SemiBold) }
             },
             dismissButton = { TextButton(onClick = { dialog = null }) { Text(stringResource(R.string.common_cancel), color = Gray) } },
@@ -208,11 +208,7 @@ private fun ProfileField(
 private fun PreferencesCard(state: SettingsState, viewModel: SettingsViewModel) {
     MindCard {
         Text(stringResource(R.string.settings_privacy_title), color = MineShaft, fontSize = 18.7.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 16.dp))
-        PreferenceRow(stringResource(R.string.settings_pin_lock), stringResource(R.string.settings_pin_lock_desc), state.pinLock, viewModel::onPinLockChange)
-        HorizontalDivider(color = CatskillWhite)
         PreferenceRow(stringResource(R.string.settings_dark_mode), stringResource(R.string.settings_dark_mode_desc), state.darkMode, viewModel::onDarkModeChange)
-        HorizontalDivider(color = CatskillWhite)
-        PreferenceRow(stringResource(R.string.settings_reminders), stringResource(R.string.settings_reminders_desc), state.reminders, viewModel::onRemindersChange)
         HorizontalDivider(color = CatskillWhite)
         LanguageRow()
     }
