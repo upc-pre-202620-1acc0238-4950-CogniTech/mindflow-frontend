@@ -20,7 +20,7 @@ android {
         // Backend público desplegado en Railway.
         buildConfigField("String", "API_BASE_URL", "\"https://mindflow-backend-production-898f07da.up.railway.app/\"")
         // Identificador público del cliente OAuth web. El backend usa el mismo valor para validar el ID token.
-        buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"1024091868419-vssltjq7qf61s07d2bp89o7g8euh1dfj.apps.googleusercontent.com\"")
+        buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"733370385170-o6s558h3e3gh2h8igulsd17n7472edvs.apps.googleusercontent.com\"")
     }
 
     buildTypes {

@@ -1,6 +1,7 @@
 package com.cognitech.mindflow.ui.navigation
 
 import android.app.Activity
+import android.util.Log
 import android.widget.Toast
 import androidx.credentials.CredentialManager
 import androidx.credentials.GetCredentialRequest
@@ -78,9 +79,12 @@ fun AppNavigation(app: MindFlowApplication, navController: NavHostController = r
                         "No se encontró una cuenta de Google. Agrega una en Ajustes del dispositivo y vuelve a intentar.",
                         Toast.LENGTH_LONG,
                     ).show()
-                } catch (_: GetCredentialException) {
+                } catch (error: GetCredentialException) {
+                    // El tipo y el mensaje permiten distinguir una cancelación de un cliente OAuth mal registrado.
+                    Log.w("GoogleSignIn", "${error.type}: ${error.errorMessage}")
                     Toast.makeText(context, "No se pudo completar el acceso con Google", Toast.LENGTH_LONG).show()
-                } catch (_: Exception) {
+                } catch (error: Exception) {
+                    Log.w("GoogleSignIn", "Fallo al procesar la credencial", error)
                     Toast.makeText(context, "No se pudo iniciar sesión con Google", Toast.LENGTH_LONG).show()
                 }
             }
