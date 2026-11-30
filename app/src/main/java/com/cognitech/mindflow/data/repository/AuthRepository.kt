@@ -239,7 +239,7 @@ class AuthRepository(
             put("password_hash", hashPassword(password))
             put("occupation", existing?.occupation ?: "")
             put("timezone", existing?.timezone ?: "GMT-5 (Lima, Perú)")
-            put("plan", existing?.plan ?: User.PLAN_FREEMIUM)
+            put("plan", existing?.plan ?: User.PLAN_PREMIUM)
             put("created_at", existing?.createdAt ?: System.currentTimeMillis())
         }
         database.writableDatabase.insertWithOnConflict(TABLE_USERS, null, values, SQLiteDatabase.CONFLICT_REPLACE)
