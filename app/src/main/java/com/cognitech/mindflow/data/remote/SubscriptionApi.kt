@@ -1,7 +1,9 @@
 package com.cognitech.mindflow.data.remote
 
+import okhttp3.RequestBody
 import okhttp3.ResponseBody
 import retrofit2.Response
+import retrofit2.http.Body
 import retrofit2.http.POST
 import retrofit2.http.Path
 import retrofit2.http.GET
@@ -20,7 +22,14 @@ interface SubscriptionApi {
 
     @GET("api/v1/subscriptions/me")
     suspend fun getMine(): Response<ResponseBody>
+
+    /** Baja a Freemium (inmediato). Volver a Premium se hace con [createCheckout]. */
+    @POST("api/v1/subscriptions/plan")
+    suspend fun changePlan(@Body request: RequestBody): Response<ResponseBody>
 }
+
+@Serializable
+data class ChangePlanRequest(val plan: String)
 
 @Serializable
 data class CheckoutSessionResponse(

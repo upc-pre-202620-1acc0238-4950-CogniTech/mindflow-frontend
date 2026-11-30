@@ -9,6 +9,7 @@ import com.cognitech.mindflow.data.local.SessionManager
 import com.cognitech.mindflow.data.model.User
 import com.cognitech.mindflow.data.remote.ApiClient
 import com.cognitech.mindflow.data.remote.CheckoutSessionResponse
+import com.cognitech.mindflow.data.remote.ChangePlanRequest
 import com.cognitech.mindflow.data.remote.SubscriptionResponse
 import com.cognitech.mindflow.data.remote.dto.AuthenticatedUserResponse
 import com.cognitech.mindflow.data.remote.dto.GoogleAuthRequest
@@ -164,6 +165,28 @@ class AuthRepository(
             Result.failure(AuthException("No se pudo conectar con el servidor."))
         } catch (e: Exception) {
             Result.failure(AuthException("No se pudo iniciar Checkout."))
+        }
+    }
+
+    /**
+     * Baja a Freemium. El servidor cancela la suscripción de pago si existe y responde con el plan
+     * vigente; después se sincroniza el plan local desde la suscripción confirmada.
+     */
+    suspend fun downgradeToFreemium(): Result<User?> = withContext(Dispatchers.IO) {
+        try {
+            val response = ApiClient.subscriptionApi.changePlan(
+                ApiClient.toJsonBody(ChangePlanRequest.serializer(), ChangePlanRequest("freemium"))
+            )
+            if (!response.isSuccessful) {
+                return@withContext Result.failure(
+                    AuthException(ApiClient.errorMessage(response) ?: "No se pudo cambiar el plan")
+                )
+            }
+            refreshSubscription()
+        } catch (e: IOException) {
+            Result.failure(AuthException("No se pudo conectar con el servidor."))
+        } catch (e: Exception) {
+            Result.failure(AuthException("No se pudo cambiar el plan."))
         }
     }
 
