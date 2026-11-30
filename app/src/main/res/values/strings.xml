@@ -18,7 +18,7 @@
     <string name="common_user_fallback">"Usuario"</string>
 
     <!-- Navegación inferior -->
-    <string name="nav_home">"Dashboard"</string>
+    <string name="nav_home">"Inicio"</string>
     <string name="nav_journal">"Diario (Journal)"</string>
     <string name="nav_habits">"Hábitos"</string>
     <string name="nav_analytics">"Analíticas"</string>
@@ -182,8 +182,7 @@
     <!-- Plans -->
     <string name="plans_title">"Planes"</string>
     <string name="plans_headline">"Invierte en tu bienestar emocional"</string>
-    <string name="plans_subheadline">"Elige el plan que mejor se adapte a tu ritmo. Demócrata e inteligente, MindFlow te acompaña en cada paso hacia tu calma mental."</string>
-    <string name="plans_downgrade_toast">"El cambio de plan se confirma desde el portal de pagos."</string>
+    <string name="plans_subheadline">"Elige el plan que mejor se adapte a tu ritmo. MindFlow te acompaña en cada paso de tu bienestar."</string>
     <string name="plans_stripe_disclosure">"Pagos encriptados y procesados de forma segura a través de Stripe."</string>
     <string name="plans_checkout_disclaimer">"Se abrirá Stripe en modo prueba para activar MindFlow Premium por $4.99 / mes. No se realizará ningún cobro real."</string>
     <string name="plans_freemium_tagline">"Todo lo necesario para empezar a construir autoconocimiento."</string>
@@ -196,16 +195,19 @@
     <string name="plans_feature_csv_export">"Exportación de Datos CSV"</string>
     <string name="plans_current_plan">"Tu Plan Actual"</string>
     <string name="plans_back_to_freemium">"Volver a Freemium"</string>
-    <string name="plans_premium_tagline">"Para quienes buscan un análisis profundo y acompañamiento profesional."</string>
+    <string name="plans_premium_tagline">"Para quienes quieren guardar y compartir sus reportes y sus datos."</string>
     <string name="plans_feature_all_freemium">"Todo lo incluido en Freemium"</string>
     <string name="plans_feature_pdf_bold">"Exportación PDF:"</string>
-    <string name="plans_feature_pdf_detail">" Descarga historiales clínicos estructurados para tu psicólogo."</string>
+    <string name="plans_feature_pdf_detail">" Descarga un reporte con el resumen de tus entradas para guardarlo o compartirlo."</string>
     <string name="plans_feature_csv_bold">"Exportación CSV:"</string>
     <string name="plans_feature_csv_detail">" Accede a tus datos en bruto para análisis personal en Excel."</string>
-    <string name="plans_feature_advanced_analytics_bold">"Analíticas Avanzadas:"</string>
-    <string name="plans_feature_advanced_analytics_rest">" Gráficos detallados de fluctuación emocional."</string>
-    <string name="plans_feature_priority_support_bold">"Soporte Prioritario:"</string>
-    <string name="plans_feature_priority_support_rest">" Resolución de dudas técnicas."</string>
+    <string name="plans_downgrade_title">"¿Cambiar a Freemium?"</string>
+    <string name="plans_downgrade_message">"Dejarás de poder exportar tus reportes en PDF y CSV. Podrás volver a Premium cuando quieras, con un pago."</string>
+    <string name="plans_downgrade_confirm">"Cambiar a Freemium"</string>
+    <string name="plans_feature_mood_journal_bold">"Diario emocional con IA:"</string>
+    <string name="plans_feature_habit_tracker_bold">"Hábitos adaptables:"</string>
+    <string name="plans_feature_interventions_bold">"Pausas guiadas:"</string>
+    <string name="common_back">"Volver"</string>
     <string name="plans_upgrade_to_premium">"Actualizar a Premium"</string>
     <string name="plans_recommended">"RECOMENDADO"</string>
     <string name="plans_per_month">" / mes"</string>

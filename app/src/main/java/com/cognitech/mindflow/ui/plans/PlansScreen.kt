@@ -75,6 +75,8 @@ class PlansViewModel(private val authRepository: AuthRepository) : ViewModel() {
         private set
     var isCheckoutLoading by mutableStateOf(false)
         private set
+    var isDowngradeLoading by mutableStateOf(false)
+        private set
     var message by mutableStateOf<String?>(null)
         private set
 
@@ -92,6 +94,17 @@ class PlansViewModel(private val authRepository: AuthRepository) : ViewModel() {
                 .onSuccess { checkoutUrl = it }
                 .onFailure { message = it.message ?: "No se pudo iniciar Checkout" }
             isCheckoutLoading = false
+        }
+    }
+
+    /** Premium → Freemium. La pantalla pide confirmación antes de llamarlo. */
+    fun downgrade() {
+        viewModelScope.launch {
+            isDowngradeLoading = true
+            authRepository.downgradeToFreemium()
+                .onSuccess { refreshed -> if (refreshed != null) user = refreshed }
+                .onFailure { message = it.message ?: "No se pudo cambiar el plan" }
+            isDowngradeLoading = false
         }
     }
 
@@ -119,6 +132,7 @@ fun PlansScreen(
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     var confirmUpgrade by remember { mutableStateOf(false) }
+    var confirmDowngrade by remember { mutableStateOf(false) }
 
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
@@ -143,7 +157,12 @@ fun PlansScreen(
     MainScaffold(
         current = MainDestination.PLANS,
         onNavigate = onNavigate,
-        header = { ScreenHeader(stringResource(R.string.plans_title)) },
+        header = {
+            ScreenHeader(
+                stringResource(R.string.plans_title),
+                onBack = { onNavigate(MainDestination.SETTINGS) },
+            )
+        },
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 48.dp),
@@ -164,13 +183,11 @@ fun PlansScreen(
                 textAlign = TextAlign.Center,
             )
             Spacer(Modifier.height(48.dp))
-            val downgradeMessage = stringResource(R.string.plans_downgrade_toast)
             Column(verticalArrangement = Arrangement.spacedBy(32.dp)) {
                 FreemiumCard(
                     isCurrent = !isPremium,
-                    onDowngrade = {
-                        Toast.makeText(context, downgradeMessage, Toast.LENGTH_LONG).show()
-                    },
+                    isLoading = viewModel.isDowngradeLoading,
+                    onDowngrade = { confirmDowngrade = true },
                 )
                 PremiumCard(isCurrent = isPremium, onUpgrade = { confirmUpgrade = true })
             }
@@ -185,6 +202,22 @@ fun PlansScreen(
                 )
             }
         }
+    }
+
+    if (confirmDowngrade) {
+        AlertDialog(
+            onDismissRequest = { confirmDowngrade = false },
+            containerColor = White,
+            title = { Text(stringResource(R.string.plans_downgrade_title), color = MineShaft, fontWeight = FontWeight.Bold) },
+            text = { Text(stringResource(R.string.plans_downgrade_message), color = MineShaft) },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmDowngrade = false
+                    viewModel.downgrade()
+                }) { Text(stringResource(R.string.plans_downgrade_confirm), color = Portage) }
+            },
+            dismissButton = { TextButton(onClick = { confirmDowngrade = false }) { Text(stringResource(R.string.common_cancel), color = Gray) } },
+        )
     }
 
     if (confirmUpgrade) {
@@ -205,7 +238,7 @@ fun PlansScreen(
 }
 
 @Composable
-private fun FreemiumCard(isCurrent: Boolean, onDowngrade: () -> Unit) {
+private fun FreemiumCard(isCurrent: Boolean, isLoading: Boolean, onDowngrade: () -> Unit) {
     val shape = RoundedCornerShape(16.dp)
     Column(
         modifier = Modifier
@@ -224,9 +257,9 @@ private fun FreemiumCard(isCurrent: Boolean, onDowngrade: () -> Unit) {
             modifier = Modifier.padding(bottom = 32.dp),
         )
         Column(Modifier.padding(bottom = 56.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Feature("AI Mood Journal:", stringResource(R.string.plans_feature_mood_journal))
-            Feature("Dynamic Habit Tracker:", stringResource(R.string.plans_feature_habit_tracker))
-            Feature("Smart Interventions:", stringResource(R.string.plans_feature_interventions))
+            Feature(stringResource(R.string.plans_feature_mood_journal_bold), stringResource(R.string.plans_feature_mood_journal))
+            Feature(stringResource(R.string.plans_feature_habit_tracker_bold), stringResource(R.string.plans_feature_habit_tracker))
+            Feature(stringResource(R.string.plans_feature_interventions_bold), stringResource(R.string.plans_feature_interventions))
             Feature(stringResource(R.string.plans_feature_basic_analytics_bold), stringResource(R.string.plans_feature_basic_analytics_rest))
             MissingFeature(stringResource(R.string.plans_feature_pdf_export))
             MissingFeature(stringResource(R.string.plans_feature_csv_export))
@@ -238,11 +271,11 @@ private fun FreemiumCard(isCurrent: Boolean, onDowngrade: () -> Unit) {
                 .clip(buttonShape)
                 .background(CatskillWhite, buttonShape)
                 .border(1.dp, Mercury, buttonShape)
-                .clickable(enabled = !isCurrent, onClick = onDowngrade)
+                .clickable(enabled = !isCurrent && !isLoading, onClick = onDowngrade)
                 .padding(13.8.dp),
             contentAlignment = Alignment.Center,
         ) {
-            Text(stringResource(if (isCurrent) R.string.plans_current_plan else R.string.plans_back_to_freemium), color = Gray, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(if (isCurrent) R.string.plans_current_plan else if (isLoading) R.string.common_preparing else R.string.plans_back_to_freemium), color = Gray, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
         }
     }
 }
@@ -271,8 +304,6 @@ private fun PremiumCard(isCurrent: Boolean, onUpgrade: () -> Unit) {
                 Feature(stringResource(R.string.plans_feature_all_freemium), "")
                 Feature(stringResource(R.string.plans_feature_pdf_bold), stringResource(R.string.plans_feature_pdf_detail))
                 Feature(stringResource(R.string.plans_feature_csv_bold), stringResource(R.string.plans_feature_csv_detail))
-                Feature(stringResource(R.string.plans_feature_advanced_analytics_bold), stringResource(R.string.plans_feature_advanced_analytics_rest))
-                Feature(stringResource(R.string.plans_feature_priority_support_bold), stringResource(R.string.plans_feature_priority_support_rest))
             }
             GradientButton(
                 text = stringResource(if (isCurrent) R.string.plans_current_plan else R.string.plans_upgrade_to_premium),

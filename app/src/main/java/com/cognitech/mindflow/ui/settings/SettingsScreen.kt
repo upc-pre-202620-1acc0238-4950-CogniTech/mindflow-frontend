@@ -28,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -216,8 +217,8 @@ private fun PreferencesCard(state: SettingsState, viewModel: SettingsViewModel) 
 
 @Composable
 private fun LanguageRow() {
-    val current = AppCompatDelegate.getApplicationLocales()
-    val isEnglish = current.toLanguageTags().startsWith("en")
+    // El idioma que realmente se muestra: el elegido o, si no se eligió ninguno, el del teléfono.
+    val isEnglish = LocalConfiguration.current.locales[0].language == "en"
     Row(
         modifier = Modifier.fillMaxWidth().padding(top = 19.2.dp),
         verticalAlignment = Alignment.CenterVertically,
